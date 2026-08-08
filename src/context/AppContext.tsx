@@ -2,10 +2,13 @@ import React, { useReducer, useEffect } from 'react';
 import type { AppState, AppAction } from '../types';
 import { initialAppState, DRAFT_VARIATIONS } from '../data/initialState';
 import { AppContext } from './createAppContext';
-import { STORAGE_KEY, loadPersistedState } from './persistence';
+import { fetchDashboardState, submitProofApi, resetDatabaseApi } from '../services/api';
 
-function appReducer(state: AppState, action: AppAction): AppState {
+function appReducer(state: AppState, action: AppAction | { type: 'HYDRATE_BACKEND_STATE'; payload: AppState }): AppState {
   switch (action.type) {
+    case 'HYDRATE_BACKEND_STATE':
+      return action.payload;
+
     case 'SET_STUDENT':
       return {
         ...state,
@@ -145,14 +148,8 @@ function appReducer(state: AppState, action: AppAction): AppState {
         },
       };
 
-    case 'RESET_APP': {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch {
-        // ignore
-      }
+    case 'RESET_APP':
       return initialAppState;
-    }
 
     default:
       return state;
@@ -160,18 +157,49 @@ function appReducer(state: AppState, action: AppAction): AppState {
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, dispatch] = useReducer(appReducer, undefined, loadPersistedState);
+  const [state, dispatch] = useReducer(appReducer, initialAppState);
 
+  // Hydrate initial state directly from Express Backend API
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (err) {
-      console.warn('Failed to save state to localStorage:', err);
+    fetchDashboardState()
+      .then((backendState) => {
+        dispatch({ type: 'HYDRATE_BACKEND_STATE', payload: backendState });
+      })
+      .catch((err) => {
+        console.warn('Could not fetch initial backend state (server may still be starting):', err);
+      });
+  }, []);
+
+  // Async wrapper dispatch to send proof submissions directly to Express backend
+  const asyncDispatch: React.Dispatch<AppAction> = (action) => {
+    if (action.type === 'SUBMIT_PROOF') {
+      dispatch(action); // Immediate optimistic UI update
+      submitProofApi(state.challenge.dayNumber, {
+        githubUrl: state.proof.githubUrl,
+        linkedinUrl: state.proof.linkedinUrl,
+        autoBragDraft: state.proof.linkedinDraft,
+      })
+        .then((updatedState) => {
+          dispatch({ type: 'HYDRATE_BACKEND_STATE', payload: updatedState });
+        })
+        .catch((err) => {
+          console.error('Backend proof submission error:', err);
+        });
+    } else if (action.type === 'RESET_APP') {
+      resetDatabaseApi()
+        .then(({ appState }) => {
+          dispatch({ type: 'HYDRATE_BACKEND_STATE', payload: appState });
+        })
+        .catch(() => {
+          dispatch(action);
+        });
+    } else {
+      dispatch(action);
     }
-  }, [state]);
+  };
 
   return (
-    <AppContext.Provider value={{ state, dispatch }}>
+    <AppContext.Provider value={{ state, dispatch: asyncDispatch }}>
       {children}
     </AppContext.Provider>
   );
