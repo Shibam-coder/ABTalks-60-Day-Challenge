@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 export const BottomNavBar: React.FC = () => {
   const location = useLocation();
   const currentPath = location.pathname;
+  const currentSearch = location.search;
 
   const navItems = [
     { path: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
@@ -15,15 +16,12 @@ export const BottomNavBar: React.FC = () => {
     <nav className="bg-surface-container border-t border-outline-variant fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 flex justify-around items-center px-4 h-20 rounded-t-xl shadow-lg">
       {navItems.map((item) => {
         const isActive = currentPath === item.path;
+        const targetUrl = `${item.path}${currentSearch}`;
+
         return (
           <Link
             key={item.path}
-            to={item.path === '/journey' || item.path === '/profile' ? '#' : item.path}
-            onClick={(e) => {
-              if (item.path === '/journey' || item.path === '/profile') {
-                e.preventDefault();
-              }
-            }}
+            to={targetUrl}
             className={`flex flex-col items-center justify-center transition-all ${
               isActive
                 ? 'bg-primary-container text-on-primary-container rounded-full px-4 py-1 active:scale-90 duration-150'
