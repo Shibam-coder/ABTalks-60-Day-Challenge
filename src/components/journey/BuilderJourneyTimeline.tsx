@@ -11,6 +11,8 @@ export const BuilderJourneyTimeline: React.FC<BuilderJourneyTimelineProps> = (pr
   const navigate = useNavigate();
   const { state } = useAppContext();
 
+  const isCompletedEmpty = state.student.completedDays.length === 0;
+
   const challengesList: ChallengeDay[] = props.challenges ?? state.allChallenges.map((c: ChallengeState) => ({
     dayNumber: c.dayNumber,
     title: c.title,
@@ -19,7 +21,7 @@ export const BuilderJourneyTimeline: React.FC<BuilderJourneyTimelineProps> = (pr
   }));
 
   const handleDayClick = (dayNumber: number) => {
-    if (dayNumber === 12) {
+    if (dayNumber === 12 || dayNumber === 1) {
       navigate('/day/12');
     }
   };
@@ -29,6 +31,17 @@ export const BuilderJourneyTimeline: React.FC<BuilderJourneyTimelineProps> = (pr
       <h3 className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-lg">
         Builder Journey
       </h3>
+
+      {isCompletedEmpty && (
+        <div className="bg-background rounded-xl p-md border border-outline-variant mb-lg flex flex-col gap-xs">
+          <h4 className="font-label-md text-label-md text-primary font-bold">
+            Your journey starts here.
+          </h4>
+          <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Complete Day 1 and your first build will appear in your Builder Journey.
+          </p>
+        </div>
+      )}
 
       <div className="relative border-l-2 border-outline-variant ml-sm flex flex-col gap-xl pl-lg pb-md">
         {challengesList.map((challenge: ChallengeDay) => {

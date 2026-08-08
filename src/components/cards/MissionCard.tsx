@@ -16,6 +16,7 @@ export const MissionCard: React.FC<MissionCardProps> = (props) => {
   const dayNumber = props.dayNumber ?? state.challenge.dayNumber;
   const description = props.description ?? state.challenge.description;
   const isComebackTask = props.isComebackTask ?? (state.challenge.type === 'comeback');
+  const isFirstDay = state.student.completedDays.length === 0;
 
   const handleContinue = () => {
     navigate('/day/12');
@@ -52,7 +53,7 @@ export const MissionCard: React.FC<MissionCardProps> = (props) => {
         onClick={handleContinue}
         className="w-full mt-lg bg-transparent border border-primary text-primary rounded-lg py-md px-lg font-label-md text-label-md font-bold flex items-center justify-center gap-sm transition-colors hover:bg-primary/10 active:scale-95 cursor-pointer touch-target"
       >
-        Continue Day {dayNumber}
+        {isFirstDay ? 'Start Your First Build →' : `Continue Day ${dayNumber}`}
       </button>
     </section>
   );

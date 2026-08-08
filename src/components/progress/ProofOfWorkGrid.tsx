@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../../context';
 
 interface ProofOfWorkGridProps {
@@ -9,11 +10,34 @@ interface ProofOfWorkGridProps {
 }
 
 export const ProofOfWorkGrid: React.FC<ProofOfWorkGridProps> = (props) => {
+  const navigate = useNavigate();
   const { state } = useAppContext();
   const currentStreak = props.currentStreak ?? state.student.currentStreak;
   const completedProjects = props.completedProjects ?? state.student.projects;
   const githubCommits = props.githubCommits ?? state.student.githubCommits;
   const linkedInPosts = props.linkedInPosts ?? state.student.linkedinPosts;
+
+  const isEmpty = completedProjects === 0 && githubCommits === 0 && linkedInPosts === 0;
+
+  if (isEmpty) {
+    return (
+      <div className="col-span-2 bg-surface-container rounded-[20px] p-lg border border-outline-variant flex flex-col items-center justify-center text-center gap-xs shadow-md">
+        <span className="text-[28px] mb-xs">🚀</span>
+        <h4 className="font-headline-md text-headline-md text-on-background">Your Proof of Work</h4>
+        <p className="font-label-md text-label-md text-primary font-bold">Nothing here yet.</p>
+        <p className="font-body-sm text-body-sm text-on-surface-variant max-w-[260px] opacity-80 mt-xs">
+          Complete your first challenge and your work will appear here.
+        </p>
+        <button
+          type="button"
+          onClick={() => navigate('/day/12')}
+          className="mt-sm bg-primary-container text-on-primary-container font-label-md text-label-md font-bold px-md py-sm rounded-full hover:bg-primary transition-all active:scale-95 cursor-pointer touch-target shadow-md"
+        >
+          Start Your First Build →
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="col-span-2 grid grid-cols-2 gap-sm mt-xs">

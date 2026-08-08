@@ -15,12 +15,13 @@ export async function getStudent(
 }
 
 export async function getDashboardState(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ) {
   try {
-    const appState = await getFullAppState();
+    const mode = typeof req.query.mode === 'string' ? req.query.mode : undefined;
+    const appState = await getFullAppState(mode);
     res.json(appState);
   } catch (err) {
     next(err);

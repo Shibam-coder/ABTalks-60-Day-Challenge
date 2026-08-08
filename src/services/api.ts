@@ -2,8 +2,9 @@ import type { AppState } from '../types';
 
 const API_BASE_URL = 'http://localhost:5000/api';
 
-export async function fetchDashboardState(): Promise<AppState> {
-  const res = await fetch(`${API_BASE_URL}/dashboard`);
+export async function fetchDashboardState(mode?: string): Promise<AppState> {
+  const url = mode ? `${API_BASE_URL}/dashboard?mode=${encodeURIComponent(mode)}` : `${API_BASE_URL}/dashboard`;
+  const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`Failed to fetch dashboard state from backend: ${res.statusText}`);
   }

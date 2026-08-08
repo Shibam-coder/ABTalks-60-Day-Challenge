@@ -14,16 +14,20 @@ export const DashboardPage: React.FC = () => {
   const { state } = useAppContext();
   const { student, challenge, milestone } = state;
 
+  const isFirstDay = student.currentStreak === 0 && student.completedDays.length === 0;
+
   return (
     <MainLayout showTopBar={true} showBottomNav={true}>
       <div className="pt-[24px] px-margin-mobile flex flex-col gap-lg max-w-[390px] mx-auto w-full">
         {/* Section 1: Greeting */}
         <section className="flex flex-col gap-xs mt-sm">
           <h2 className="font-headline-xl text-headline-xl text-on-background">
-            Good evening, {student.name}
+            {isFirstDay ? 'Welcome, Builder.' : `Good evening, ${student.name}`}
           </h2>
           <p className="font-body-lg text-body-lg text-on-surface-variant">
-            Day {student.currentDay} is waiting. Let’s get back on track.
+            {isFirstDay
+              ? 'Your 60-day journey starts today.'
+              : `Day ${student.currentDay} is waiting. Let’s get back on track.`}
           </p>
         </section>
 

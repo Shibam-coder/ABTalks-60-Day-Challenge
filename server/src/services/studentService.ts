@@ -12,10 +12,88 @@ export async function getStudentProfile() {
   return student;
 }
 
-export async function getFullAppState() {
+export async function getFullAppState(mode?: string) {
+  const normalizedMode = (mode || '').toUpperCase();
+
+  // TASK 1 & TASK 2: First-Day / Empty Progress Mock State
+  if (normalizedMode === 'FIRST_DAY' || normalizedMode === 'EMPTY_PROGRESS') {
+    const day1Challenge = await prisma.challenge.findUnique({
+      where: { dayNumber: 1 },
+      include: { tasks: { orderBy: { orderIndex: 'asc' } } },
+    });
+
+    const allChallengesFromDb = await prisma.challenge.findMany({
+      orderBy: { dayNumber: 'asc' },
+      include: { tasks: { orderBy: { orderIndex: 'asc' } } },
+    });
+
+    return {
+      student: {
+        name: 'Aryan',
+        currentDay: 1,
+        totalDays: 60,
+        currentStreak: 0,
+        maxStreak: 0,
+        projects: 0,
+        githubCommits: 0,
+        linkedinPosts: 0,
+        missedYesterday: false,
+        completedDays: [],
+        inProgressDays: [1],
+        lockedDays: [2, 3, 4],
+      },
+      challenge: day1Challenge
+        ? {
+            dayNumber: 1,
+            title: day1Challenge.title,
+            description: day1Challenge.description,
+            status: 'in-progress' as const,
+            type: 'regular' as const,
+            estimatedTime: day1Challenge.estimatedTime,
+            difficulty: day1Challenge.difficulty as 'Beginner' | 'Intermediate' | 'Advanced',
+            checklist: day1Challenge.tasks.map((t) => ({ id: t.id, text: t.text })),
+          }
+        : {
+            dayNumber: 1,
+            title: 'Git Foundations',
+            description: 'Master essential Git commands and repository setup.',
+            status: 'in-progress' as const,
+            type: 'regular' as const,
+            estimatedTime: '30 min',
+            difficulty: 'Beginner' as const,
+            checklist: [],
+          },
+      milestone: {
+        name: '14 Day Builder',
+        progress: 0,
+        target: 14,
+        nextReward: 'Next reward unlocks in 14 days',
+      },
+      proof: {
+        githubSubmitted: false,
+        linkedinSubmitted: false,
+        proofSubmitted: false,
+        githubUrl: '',
+        linkedinUrl: '',
+        linkedinDraft: `Day 1/60 of the ABTalks Challenge 🚀\n\nToday I set up Git & GitHub to begin my 60-day coding journey.\n\n#BuildInPublic #CodingChallenge #Git`,
+        draftVariationIndex: 0,
+      },
+      allChallenges: allChallengesFromDb.map((ch) => ({
+        dayNumber: ch.dayNumber,
+        title: ch.title,
+        description: ch.description,
+        status: ch.dayNumber === 1 ? ('in-progress' as const) : ('upcoming' as const),
+        type: ch.type as 'regular' | 'comeback',
+        estimatedTime: ch.estimatedTime,
+        difficulty: ch.difficulty as 'Beginner' | 'Intermediate' | 'Advanced',
+        checklist: ch.tasks.map((t) => ({ id: t.id, text: t.text })),
+      })),
+    };
+  }
+
+  // DEFAULT / MISSED_DAY / NORMAL Mode
   const student = await getStudentProfile();
 
-  // Get student progress records
   const progressRecords = await prisma.studentProgress.findMany({
     where: { studentId: student.id },
   });
@@ -30,13 +108,11 @@ export async function getFullAppState() {
 
   const lockedDays = [13, 14, 18];
 
-  // Get active Day 12 challenge
   const activeChallenge = await prisma.challenge.findUnique({
     where: { dayNumber: 12 },
     include: { tasks: { orderBy: { orderIndex: 'asc' } } },
   });
 
-  // Get submission proof for Day 12
   const day12Proof = await prisma.proofSubmission.findUnique({
     where: {
       studentId_dayNumber: {
@@ -46,14 +122,12 @@ export async function getFullAppState() {
     },
   });
 
-  // Get all challenges
   const allChallengesFromDb = await prisma.challenge.findMany({
     orderBy: { dayNumber: 'asc' },
     include: { tasks: { orderBy: { orderIndex: 'asc' } } },
   });
 
-  // Get Milestone
-  const milestone = await prisma.milestone.findFirst() || {
+  const milestone = (await prisma.milestone.findFirst()) || {
     name: '14 Day Builder',
     targetDays: 14,
   };
