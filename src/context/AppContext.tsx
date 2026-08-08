@@ -24,20 +24,41 @@ function appReducer(state: AppState, action: AppAction): AppState {
         ch.dayNumber === dayNum ? { ...ch, status: 'completed' as const } : ch
       );
 
+      const newStreak = alreadyCompleted ? state.student.currentStreak : state.student.currentStreak + 1;
+      const newProjects = alreadyCompleted ? state.student.projects : state.student.projects + 1;
+      const newGithubCommits = alreadyCompleted ? state.student.githubCommits : state.student.githubCommits + 1;
+      const newLinkedinPosts = alreadyCompleted ? state.student.linkedinPosts : state.student.linkedinPosts + 1;
+      const newMaxStreak = Math.max(state.student.maxStreak, newStreak);
+
+      const newMilestoneProgress = alreadyCompleted ? state.milestone.progress : state.milestone.progress + 1;
+      const daysRemaining = state.milestone.target - newMilestoneProgress;
+      const newNextReward =
+        daysRemaining > 0
+          ? `Next reward unlocks in ${daysRemaining} day${daysRemaining === 1 ? '' : 's'}`
+          : 'Milestone unlocked!';
+
       return {
         ...state,
         student: {
           ...state.student,
           completedDays: newCompleted,
           inProgressDays: newInProgress,
-          currentStreak: alreadyCompleted ? state.student.currentStreak : state.student.currentStreak + 1,
-          projects: alreadyCompleted ? state.student.projects : state.student.projects + 1,
+          currentStreak: newStreak,
+          maxStreak: newMaxStreak,
+          projects: newProjects,
+          githubCommits: newGithubCommits,
+          linkedinPosts: newLinkedinPosts,
           missedYesterday: false,
         },
         challenge:
           state.challenge.dayNumber === dayNum
             ? { ...state.challenge, status: 'completed' }
             : state.challenge,
+        milestone: {
+          ...state.milestone,
+          progress: newMilestoneProgress,
+          nextReward: newNextReward,
+        },
         allChallenges: newAllChallenges,
       };
     }

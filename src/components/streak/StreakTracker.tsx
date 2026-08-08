@@ -10,6 +10,7 @@ export const StreakTracker: React.FC<StreakTrackerProps> = (props) => {
   const { state } = useAppContext();
   const currentStreak = props.currentStreak ?? state.student.currentStreak;
   const currentDay = props.currentDay ?? state.student.currentDay;
+  const isDay12Completed = state.student.completedDays.includes(12);
 
   return (
     <section className="flex flex-col gap-sm">
@@ -83,19 +84,33 @@ export const StreakTracker: React.FC<StreakTrackerProps> = (props) => {
             <span className="font-label-sm text-label-sm text-tertiary-container font-semibold">Day 11</span>
           </div>
 
-          {/* Day 12 Today (Active) */}
-          <div className="flex flex-col items-center gap-xs snap-center shrink-0 relative">
-            <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full animate-pulse shadow-[0_0_8px_rgba(45,212,191,0.8)]" />
-            <div className="w-[56px] h-[56px] rounded-full border-2 border-primary bg-surface-container-high shadow-[0_0_12px_rgba(45,212,191,0.2)] flex items-center justify-center text-on-background">
-              <span
-                className="material-symbols-outlined text-[28px]"
-                style={{ fontVariationSettings: '"FILL" 0' }}
-              >
-                today
-              </span>
+          {/* Day 12 Today */}
+          {isDay12Completed ? (
+            <div className="flex flex-col items-center gap-xs snap-center shrink-0">
+              <div className="w-[56px] h-[56px] rounded-full border-2 border-primary bg-primary/20 shadow-[0_0_12px_rgba(45,212,191,0.4)] flex items-center justify-center text-primary">
+                <span
+                  className="material-symbols-outlined text-[28px]"
+                  style={{ fontVariationSettings: '"FILL" 1' }}
+                >
+                  directions_run
+                </span>
+              </div>
+              <span className="font-label-md text-label-md text-primary font-bold">Day 12</span>
             </div>
-            <span className="font-label-md text-label-md text-primary font-bold">Day {currentDay}</span>
-          </div>
+          ) : (
+            <div className="flex flex-col items-center gap-xs snap-center shrink-0 relative">
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full animate-pulse shadow-[0_0_8px_rgba(45,212,191,0.8)]" />
+              <div className="w-[56px] h-[56px] rounded-full border-2 border-primary bg-surface-container-high shadow-[0_0_12px_rgba(45,212,191,0.2)] flex items-center justify-center text-on-background">
+                <span
+                  className="material-symbols-outlined text-[28px]"
+                  style={{ fontVariationSettings: '"FILL" 0' }}
+                >
+                  today
+                </span>
+              </div>
+              <span className="font-label-md text-label-md text-primary font-bold">Day {currentDay}</span>
+            </div>
+          )}
 
           {/* Day 13 Locked */}
           <div className="flex flex-col items-center gap-xs snap-start shrink-0 opacity-40">

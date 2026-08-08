@@ -15,25 +15,39 @@ export const ChallengeDayPage: React.FC = () => {
 
   const isSubmitted = proof.proofSubmitted;
 
+  const validateGithubUrl = (url: string): string => {
+    const trimmed = url.trim();
+    if (!trimmed) {
+      return 'Please enter your GitHub repository or commit URL.';
+    }
+    const isGithub = trimmed.toLowerCase().includes('github.com');
+    if (!isGithub) {
+      return 'Please enter a valid GitHub URL (e.g., https://github.com/username/repository)';
+    }
+    return '';
+  };
+
+  const validateLinkedInUrl = (url: string): string => {
+    const trimmed = url.trim();
+    if (!trimmed) {
+      return 'Please enter your LinkedIn post URL.';
+    }
+    const isLinkedIn = trimmed.toLowerCase().includes('linkedin.com');
+    if (!isLinkedIn) {
+      return 'Please enter a valid LinkedIn URL (e.g., https://linkedin.com/posts/...)';
+    }
+    return '';
+  };
+
   const handleSubmitProof = (e: React.FormEvent) => {
     e.preventDefault();
-    let hasError = false;
+    const ghErr = validateGithubUrl(proof.githubUrl);
+    const liErr = validateLinkedInUrl(proof.linkedinUrl);
 
-    if (!proof.githubUrl.trim()) {
-      setGithubError('Please enter your GitHub repository or commit URL.');
-      hasError = true;
-    } else {
-      setGithubError('');
-    }
+    setGithubError(ghErr);
+    setLinkedInError(liErr);
 
-    if (!proof.linkedinUrl.trim()) {
-      setLinkedInError('Please enter your LinkedIn post URL.');
-      hasError = true;
-    } else {
-      setLinkedInError('');
-    }
-
-    if (!hasError) {
+    if (!ghErr && !liErr) {
       dispatch({ type: 'SUBMIT_PROOF' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -126,12 +140,22 @@ export const ChallengeDayPage: React.FC = () => {
               githubUrl={proof.githubUrl}
               setGithubUrl={(val) => {
                 dispatch({ type: 'SET_GITHUB_PROOF', payload: { url: val } });
-                if (val.trim()) setGithubError('');
+                if (val.trim()) {
+                  const err = validateGithubUrl(val);
+                  setGithubError(err);
+                } else {
+                  setGithubError('');
+                }
               }}
               linkedInUrl={proof.linkedinUrl}
               setLinkedInUrl={(val) => {
                 dispatch({ type: 'SET_LINKEDIN_PROOF', payload: { url: val } });
-                if (val.trim()) setLinkedInError('');
+                if (val.trim()) {
+                  const err = validateLinkedInUrl(val);
+                  setLinkedInError(err);
+                } else {
+                  setLinkedInError('');
+                }
               }}
               githubError={githubError}
               linkedInError={linkedInError}
