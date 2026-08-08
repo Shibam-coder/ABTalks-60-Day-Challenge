@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAppContext } from '../../context';
 
 interface MilestoneCardProps {
   title?: string;
@@ -7,12 +8,13 @@ interface MilestoneCardProps {
   rewardText?: string;
 }
 
-export const MilestoneCard: React.FC<MilestoneCardProps> = ({
-  title = '14 Day Builder',
-  currentDays = 11,
-  targetDays = 14,
-  rewardText = 'Next reward unlocks in 3 days',
-}) => {
+export const MilestoneCard: React.FC<MilestoneCardProps> = (props) => {
+  const { state } = useAppContext();
+  const title = props.title ?? state.milestone.name;
+  const currentDays = props.currentDays ?? state.milestone.progress;
+  const targetDays = props.targetDays ?? state.milestone.target;
+  const rewardText = props.rewardText ?? state.milestone.nextReward;
+
   const percentage = Math.min(100, Math.round((currentDays / targetDays) * 100));
 
   return (

@@ -1,22 +1,42 @@
 import React from 'react';
+import { useAppContext } from '../../context';
 
 interface ProofSubmissionFormProps {
-  githubUrl: string;
-  setGithubUrl: (val: string) => void;
-  linkedInUrl: string;
-  setLinkedInUrl: (val: string) => void;
+  githubUrl?: string;
+  setGithubUrl?: (val: string) => void;
+  linkedInUrl?: string;
+  setLinkedInUrl?: (val: string) => void;
   githubError?: string;
   linkedInError?: string;
 }
 
 export const ProofSubmissionForm: React.FC<ProofSubmissionFormProps> = ({
-  githubUrl,
-  setGithubUrl,
-  linkedInUrl,
-  setLinkedInUrl,
+  githubUrl: propsGithubUrl,
+  setGithubUrl: propsSetGithubUrl,
+  linkedInUrl: propsLinkedInUrl,
+  setLinkedInUrl: propsSetLinkedInUrl,
   githubError,
   linkedInError,
 }) => {
+  const { state, dispatch } = useAppContext();
+
+  const githubUrl = propsGithubUrl ?? state.proof.githubUrl;
+  const linkedInUrl = propsLinkedInUrl ?? state.proof.linkedinUrl;
+
+  const handleGithubChange = (val: string) => {
+    if (propsSetGithubUrl) {
+      propsSetGithubUrl(val);
+    }
+    dispatch({ type: 'SET_GITHUB_PROOF', payload: { url: val } });
+  };
+
+  const handleLinkedInChange = (val: string) => {
+    if (propsSetLinkedInUrl) {
+      propsSetLinkedInUrl(val);
+    }
+    dispatch({ type: 'SET_LINKEDIN_PROOF', payload: { url: val } });
+  };
+
   return (
     <section className="flex flex-col gap-md">
       <h3 className="text-headline-md font-headline-md text-on-background px-xs">
@@ -38,7 +58,7 @@ export const ProofSubmissionForm: React.FC<ProofSubmissionFormProps> = ({
             <input
               type="url"
               value={githubUrl}
-              onChange={(e) => setGithubUrl(e.target.value)}
+              onChange={(e) => handleGithubChange(e.target.value)}
               placeholder="https://github.com/username/repository"
               aria-label="GitHub Repository / Commit URL"
               className="w-full bg-transparent border-none text-body-md font-body-md text-on-background placeholder-on-surface-variant focus:ring-0 px-0 py-3 focus:outline-none"
@@ -65,7 +85,7 @@ export const ProofSubmissionForm: React.FC<ProofSubmissionFormProps> = ({
             <input
               type="url"
               value={linkedInUrl}
-              onChange={(e) => setLinkedInUrl(e.target.value)}
+              onChange={(e) => handleLinkedInChange(e.target.value)}
               placeholder="https://linkedin.com/posts/..."
               aria-label="LinkedIn Post URL"
               className="w-full bg-transparent border-none text-body-md font-body-md text-on-background placeholder-on-surface-variant focus:ring-0 px-0 py-3 focus:outline-none"

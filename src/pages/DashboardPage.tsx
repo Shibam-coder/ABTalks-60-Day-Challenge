@@ -8,63 +8,64 @@ import { MilestoneCard } from '../components/progress/MilestoneCard';
 import { ProofOfWorkGrid } from '../components/progress/ProofOfWorkGrid';
 import { BuilderJourneyTimeline } from '../components/journey/BuilderJourneyTimeline';
 
-import { mockStudent, mockProofOfWork } from '../data/student';
-import { mockMilestones } from '../data/milestones';
-import { mockChallengeDays } from '../data/challenges';
+import { useAppContext } from '../context';
 
 export const DashboardPage: React.FC = () => {
+  const { state } = useAppContext();
+  const { student, challenge, milestone } = state;
+
   return (
     <MainLayout showTopBar={true} showBottomNav={true}>
       <div className="pt-[24px] px-margin-mobile flex flex-col gap-lg max-w-[390px] mx-auto w-full">
         {/* Section 1: Greeting */}
         <section className="flex flex-col gap-xs mt-sm">
           <h2 className="font-headline-xl text-headline-xl text-on-background">
-            Good evening, {mockStudent.name}
+            Good evening, {student.name}
           </h2>
           <p className="font-body-lg text-body-lg text-on-surface-variant">
-            Day {mockStudent.currentDay} is waiting. Let’s get back on track.
+            Day {student.currentDay} is waiting. Let’s get back on track.
           </p>
         </section>
 
         {/* Section 2: Streak Tracker */}
         <StreakTracker
-          currentStreak={mockStudent.currentStreak}
-          currentDay={mockStudent.currentDay}
+          currentStreak={student.currentStreak}
+          currentDay={student.currentDay}
         />
 
         {/* Section 3: Comeback Mode Card */}
-        <ComebackCard />
+        {student.missedYesterday && <ComebackCard />}
 
         {/* Section 4: Today's Mission */}
         <MissionCard
-          dayNumber={12}
-          description="Build a REST API for a student task tracker"
-          isComebackTask={true}
+          dayNumber={challenge.dayNumber}
+          description={challenge.description}
+          isComebackTask={challenge.type === 'comeback'}
         />
 
         {/* Section 5: Bento Grid Area */}
         <section className="grid grid-cols-2 gap-sm">
           <ProgressRingCard
-            currentDay={mockStudent.currentDay}
-            totalDays={mockStudent.totalDays}
-            percentage={20}
+            currentDay={student.currentDay}
+            totalDays={student.totalDays}
+            percentage={Math.round((student.currentDay / student.totalDays) * 100)}
           />
           <MilestoneCard
-            title={mockMilestones[0].title}
-            currentDays={mockMilestones[0].currentDays}
-            targetDays={mockMilestones[0].targetDays}
-            rewardText={mockMilestones[0].rewardText}
+            title={milestone.name}
+            currentDays={milestone.progress}
+            targetDays={milestone.target}
+            rewardText={milestone.nextReward}
           />
           <ProofOfWorkGrid
-            currentStreak={mockStudent.currentStreak}
-            completedProjects={mockProofOfWork.completedProjects}
-            githubCommits={mockProofOfWork.githubCommits}
-            linkedInPosts={mockProofOfWork.linkedInPosts}
+            currentStreak={student.currentStreak}
+            completedProjects={student.projects}
+            githubCommits={student.githubCommits}
+            linkedInPosts={student.linkedinPosts}
           />
         </section>
 
         {/* Section 6: Builder Journey */}
-        <BuilderJourneyTimeline challenges={mockChallengeDays} />
+        <BuilderJourneyTimeline />
       </div>
     </MainLayout>
   );

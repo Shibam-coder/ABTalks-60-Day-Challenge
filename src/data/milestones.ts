@@ -1,11 +1,10 @@
-import type { Milestone } from '../types';
+import type { MilestoneState } from '../types';
 
-export const mockMilestones: Milestone[] = [
+export const mockMilestones: MilestoneState[] = [
   {
-    id: '14-day-builder',
-    title: '14 Day Builder',
-    targetDays: 14,
-    currentDays: 11,
-    rewardText: 'Next reward unlocks in 3 days',
+    name: '14 Day Builder',
+    progress: 11,
+    target: 14,
+    nextReward: 'Next reward unlocks in 3 days',
   },
 ];

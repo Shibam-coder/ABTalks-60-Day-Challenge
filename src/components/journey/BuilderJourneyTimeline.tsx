@@ -1,20 +1,22 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { ChallengeDay } from '../../types';
+import { useAppContext } from '../../context';
+import type { ChallengeDay, ChallengeState } from '../../types';
 
 interface BuilderJourneyTimelineProps {
   challenges?: ChallengeDay[];
 }
 
-export const BuilderJourneyTimeline: React.FC<BuilderJourneyTimelineProps> = ({
-  challenges = [
-    { dayNumber: 1, title: 'Git Foundations', description: '', status: 'Completed' },
-    { dayNumber: 7, title: 'Python CLI', description: '', status: 'Completed' },
-    { dayNumber: 12, title: 'REST API', description: '', status: 'In Progress' },
-    { dayNumber: 18, title: 'Databases', description: '', status: 'Upcoming' },
-  ],
-}) => {
+export const BuilderJourneyTimeline: React.FC<BuilderJourneyTimelineProps> = (props) => {
   const navigate = useNavigate();
+  const { state } = useAppContext();
+
+  const challengesList: ChallengeDay[] = props.challenges ?? state.allChallenges.map((c: ChallengeState) => ({
+    dayNumber: c.dayNumber,
+    title: c.title,
+    description: c.description,
+    status: c.status === 'completed' ? 'Completed' as const : c.status === 'in-progress' ? 'In Progress' as const : 'Upcoming' as const,
+  }));
 
   const handleDayClick = (dayNumber: number) => {
     if (dayNumber === 12) {
@@ -29,7 +31,7 @@ export const BuilderJourneyTimeline: React.FC<BuilderJourneyTimelineProps> = ({
       </h3>
 
       <div className="relative border-l-2 border-outline-variant ml-sm flex flex-col gap-xl pl-lg pb-md">
-        {challenges.map((challenge) => {
+        {challengesList.map((challenge: ChallengeDay) => {
           const isCompleted = challenge.status === 'Completed';
           const isInProgress = challenge.status === 'In Progress';
           const isUpcoming = challenge.status === 'Upcoming';

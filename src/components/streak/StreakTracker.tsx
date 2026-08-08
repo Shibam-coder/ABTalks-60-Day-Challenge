@@ -1,13 +1,16 @@
 import React from 'react';
+import { useAppContext } from '../../context';
 
 interface StreakTrackerProps {
   currentStreak?: number;
   currentDay?: number;
 }
 
-export const StreakTracker: React.FC<StreakTrackerProps> = ({
-  currentStreak = 11,
-}) => {
+export const StreakTracker: React.FC<StreakTrackerProps> = (props) => {
+  const { state } = useAppContext();
+  const currentStreak = props.currentStreak ?? state.student.currentStreak;
+  const currentDay = props.currentDay ?? state.student.currentDay;
+
   return (
     <section className="flex flex-col gap-sm">
       <div className="flex items-center justify-between">
@@ -91,7 +94,7 @@ export const StreakTracker: React.FC<StreakTrackerProps> = ({
                 today
               </span>
             </div>
-            <span className="font-label-md text-label-md text-primary font-bold">Day 12</span>
+            <span className="font-label-md text-label-md text-primary font-bold">Day {currentDay}</span>
           </div>
 
           {/* Day 13 Locked */}

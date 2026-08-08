@@ -1,10 +1,13 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAppContext } from '../../context';
 
 export const ComebackCard: React.FC = () => {
   const navigate = useNavigate();
+  const { dispatch } = useAppContext();
 
   const handleStartComeback = () => {
+    dispatch({ type: 'START_COMEBACK' });
     navigate('/day/12');
   };
 

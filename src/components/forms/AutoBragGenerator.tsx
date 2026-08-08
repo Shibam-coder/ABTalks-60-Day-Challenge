@@ -1,21 +1,19 @@
 import React, { useState } from 'react';
-
-const DRAFT_VARIATIONS = [
-  `Day 12/60 of the ABTalks Challenge 🚀\n\nToday I built a REST API for a student task tracker with CRUD operations, structured JSON responses, and error handling.\n\nAnother day of turning what I learn into something I can actually show.\n\n#BuildInPublic #CodingChallenge #WebDevelopment`,
-  `Day 12/60: REST API Backend Built! 💻\n\nDesigned & implemented CRUD endpoints for a student task tracker using clean routing and structured error handling.\n\nProof committed on GitHub! #BuildInPublic #ABTalks #WebDev #Backend`,
-  `Momentum check: Day 12 Complete! 🔥\n\nBuilt a RESTful API service from scratch today with full CRUD routes and mock database integration.\n\nCheck out my GitHub repository! #60DayChallenge #SoftwareEngineering #CodingChallenge`,
-];
+import { useAppContext } from '../../context';
 
 export const AutoBragGenerator: React.FC = () => {
-  const [variationIndex, setVariationIndex] = useState(0);
-  const [draftText, setDraftText] = useState(DRAFT_VARIATIONS[0]);
+  const { state, dispatch } = useAppContext();
   const [copied, setCopied] = useState(false);
 
+  const draftText = state.proof.linkedinDraft;
+
   const handleRegenerate = () => {
-    const nextIndex = (variationIndex + 1) % DRAFT_VARIATIONS.length;
-    setVariationIndex(nextIndex);
-    setDraftText(DRAFT_VARIATIONS[nextIndex]);
+    dispatch({ type: 'REGENERATE_LINKEDIN_DRAFT' });
     setCopied(false);
+  };
+
+  const handleChangeText = (text: string) => {
+    dispatch({ type: 'UPDATE_LINKEDIN_DRAFT', payload: { draft: text } });
   };
 
   const handleCopy = () => {
@@ -44,7 +42,7 @@ export const AutoBragGenerator: React.FC = () => {
       <div className="bg-surface-container-low border border-surface-container-highest rounded-xl p-3 mb-sm">
         <textarea
           value={draftText}
-          onChange={(e) => setDraftText(e.target.value)}
+          onChange={(e) => handleChangeText(e.target.value)}
           aria-label="LinkedIn Draft Text"
           className="w-full bg-transparent border-none text-body-sm font-body-sm text-on-surface-variant focus:ring-0 resize-none h-32 p-0 focus:outline-none"
         />

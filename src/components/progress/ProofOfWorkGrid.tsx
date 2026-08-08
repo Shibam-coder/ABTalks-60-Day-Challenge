@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAppContext } from '../../context';
 
 interface ProofOfWorkGridProps {
   currentStreak?: number;
@@ -7,12 +8,13 @@ interface ProofOfWorkGridProps {
   linkedInPosts?: number;
 }
 
-export const ProofOfWorkGrid: React.FC<ProofOfWorkGridProps> = ({
-  currentStreak = 11,
-  completedProjects = 11,
-  githubCommits = 19,
-  linkedInPosts = 10,
-}) => {
+export const ProofOfWorkGrid: React.FC<ProofOfWorkGridProps> = (props) => {
+  const { state } = useAppContext();
+  const currentStreak = props.currentStreak ?? state.student.currentStreak;
+  const completedProjects = props.completedProjects ?? state.student.projects;
+  const githubCommits = props.githubCommits ?? state.student.githubCommits;
+  const linkedInPosts = props.linkedInPosts ?? state.student.linkedinPosts;
+
   return (
     <div className="col-span-2 grid grid-cols-2 gap-sm mt-xs">
       {/* Stat 1: Streak */}

@@ -4,29 +4,29 @@ import { MainLayout } from '../components/layout/MainLayout';
 import { ProofSubmissionForm } from '../components/forms/ProofSubmissionForm';
 import { AutoBragGenerator } from '../components/forms/AutoBragGenerator';
 import { SubmissionSuccess } from '../components/forms/SubmissionSuccess';
-import { mockChallengeDays } from '../data/challenges';
+import { useAppContext } from '../context';
 
 export const ChallengeDayPage: React.FC = () => {
-  const day12 = mockChallengeDays.find((d) => d.dayNumber === 12) || mockChallengeDays[2];
+  const { state, dispatch } = useAppContext();
+  const { challenge, proof } = state;
 
-  const [githubUrl, setGithubUrl] = useState('');
-  const [linkedInUrl, setLinkedInUrl] = useState('');
   const [githubError, setGithubError] = useState('');
   const [linkedInError, setLinkedInError] = useState('');
-  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const isSubmitted = proof.proofSubmitted;
 
   const handleSubmitProof = (e: React.FormEvent) => {
     e.preventDefault();
     let hasError = false;
 
-    if (!githubUrl.trim()) {
+    if (!proof.githubUrl.trim()) {
       setGithubError('Please enter your GitHub repository or commit URL.');
       hasError = true;
     } else {
       setGithubError('');
     }
 
-    if (!linkedInUrl.trim()) {
+    if (!proof.linkedinUrl.trim()) {
       setLinkedInError('Please enter your LinkedIn post URL.');
       hasError = true;
     } else {
@@ -34,7 +34,7 @@ export const ChallengeDayPage: React.FC = () => {
     }
 
     if (!hasError) {
-      setIsSubmitted(true);
+      dispatch({ type: 'SUBMIT_PROOF' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -51,7 +51,9 @@ export const ChallengeDayPage: React.FC = () => {
           <span className="material-symbols-outlined text-[24px]">arrow_back</span>
         </Link>
         <div className="flex flex-col">
-          <h1 className="text-headline-md font-headline-md text-on-background mb-1">Day {day12.dayNumber}</h1>
+          <h1 className="text-headline-md font-headline-md text-on-background mb-1">
+            Day {challenge.dayNumber}
+          </h1>
           <span className="text-label-sm font-label-sm text-tertiary flex items-center gap-1">
             <span
               className="material-symbols-outlined text-[14px]"
@@ -60,9 +62,9 @@ export const ChallengeDayPage: React.FC = () => {
               local_fire_department
             </span>
             Comeback Task <span className="mx-1">•</span>
-            <span className="material-symbols-outlined text-[14px]">schedule</span> ~45 min <span className="mx-1">•</span>
+            <span className="material-symbols-outlined text-[14px]">schedule</span> ~{challenge.estimatedTime} <span className="mx-1">•</span>
             <div className="flex items-center gap-1 px-xs py-0.5 rounded bg-tertiary/10 text-tertiary">
-              <span className="material-symbols-outlined text-[14px]">trending_up</span> Intermediate
+              <span className="material-symbols-outlined text-[14px]">trending_up</span> {challenge.difficulty}
             </div>
           </span>
         </div>
@@ -71,7 +73,10 @@ export const ChallengeDayPage: React.FC = () => {
       {/* Main Content Area */}
       <main className="px-margin-mobile py-lg flex flex-col gap-lg max-w-[390px] mx-auto w-full pb-32">
         {isSubmitted ? (
-          <SubmissionSuccess githubUrl={githubUrl} linkedInUrl={linkedInUrl} />
+          <SubmissionSuccess
+            githubUrl={proof.githubUrl}
+            linkedInUrl={proof.linkedinUrl}
+          />
         ) : (
           <>
             {/* Task Card Section */}
@@ -83,11 +88,11 @@ export const ChallengeDayPage: React.FC = () => {
               </div>
               
               <h2 className="text-headline-lg font-headline-lg text-on-background mb-sm">
-                {day12.title}
+                {challenge.title}
               </h2>
               
               <p className="text-body-sm font-body-sm text-on-surface-variant mb-md leading-relaxed">
-                {day12.description}
+                {challenge.description}
               </p>
 
               {/* What to Build Checklist */}
@@ -100,7 +105,7 @@ export const ChallengeDayPage: React.FC = () => {
                 </h3>
 
                 <ul className="flex flex-col gap-3">
-                  {day12.tasks?.map((task) => (
+                  {challenge.checklist.map((task: { id: string; text: string }) => (
                     <li key={task.id} className="flex items-start gap-3 group cursor-pointer">
                       <div className="w-5 h-5 rounded-full border-2 border-outline-variant flex items-center justify-center mt-0.5 group-hover:border-primary transition-all duration-200 bg-transparent shrink-0">
                         <span className="material-symbols-outlined text-primary text-[14px] opacity-0 group-hover:opacity-100 transition-opacity">
@@ -118,14 +123,14 @@ export const ChallengeDayPage: React.FC = () => {
 
             {/* Proof Submission Inputs Form */}
             <ProofSubmissionForm
-              githubUrl={githubUrl}
+              githubUrl={proof.githubUrl}
               setGithubUrl={(val) => {
-                setGithubUrl(val);
+                dispatch({ type: 'SET_GITHUB_PROOF', payload: { url: val } });
                 if (val.trim()) setGithubError('');
               }}
-              linkedInUrl={linkedInUrl}
+              linkedInUrl={proof.linkedinUrl}
               setLinkedInUrl={(val) => {
-                setLinkedInUrl(val);
+                dispatch({ type: 'SET_LINKEDIN_PROOF', payload: { url: val } });
                 if (val.trim()) setLinkedInError('');
               }}
               githubError={githubError}

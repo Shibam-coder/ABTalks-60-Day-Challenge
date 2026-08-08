@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAppContext } from '../../context';
 
 interface MissionCardProps {
   dayNumber?: number;
@@ -8,12 +9,13 @@ interface MissionCardProps {
   isComebackTask?: boolean;
 }
 
-export const MissionCard: React.FC<MissionCardProps> = ({
-  dayNumber = 12,
-  description = 'Build a REST API for a student task tracker',
-  isComebackTask = true,
-}) => {
+export const MissionCard: React.FC<MissionCardProps> = (props) => {
   const navigate = useNavigate();
+  const { state } = useAppContext();
+
+  const dayNumber = props.dayNumber ?? state.challenge.dayNumber;
+  const description = props.description ?? state.challenge.description;
+  const isComebackTask = props.isComebackTask ?? (state.challenge.type === 'comeback');
 
   const handleContinue = () => {
     navigate('/day/12');

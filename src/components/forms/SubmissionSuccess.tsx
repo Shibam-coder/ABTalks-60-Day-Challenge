@@ -1,16 +1,18 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAppContext } from '../../context';
 
 interface SubmissionSuccessProps {
-  githubUrl: string;
-  linkedInUrl: string;
+  githubUrl?: string;
+  linkedInUrl?: string;
 }
 
-export const SubmissionSuccess: React.FC<SubmissionSuccessProps> = ({
-  githubUrl,
-  linkedInUrl,
-}) => {
+export const SubmissionSuccess: React.FC<SubmissionSuccessProps> = (props) => {
   const navigate = useNavigate();
+  const { state } = useAppContext();
+
+  const githubUrl = props.githubUrl ?? state.proof.githubUrl;
+  const linkedInUrl = props.linkedInUrl ?? state.proof.linkedinUrl;
 
   const handleBackToDashboard = () => {
     navigate('/dashboard');
@@ -38,7 +40,7 @@ export const SubmissionSuccess: React.FC<SubmissionSuccessProps> = ({
         <div className="bg-[#1c1b1b] border border-[#3c4a46] px-4 py-3 rounded-xl font-mono text-xs text-[#45dfa4] flex items-center justify-between">
           <span className="flex items-center gap-2 text-[#e5e2e1] truncate max-w-[200px]">
             <span className="material-symbols-outlined text-[16px] text-[#57f1db]">code</span>
-            <span className="truncate">{githubUrl}</span>
+            <span className="truncate">{githubUrl || 'https://github.com/aryan/abtalks-day12'}</span>
           </span>
           <span className="flex items-center gap-1 font-bold shrink-0">
             GitHub Proof <span className="text-[#45dfa4]">✓</span>
@@ -48,7 +50,7 @@ export const SubmissionSuccess: React.FC<SubmissionSuccessProps> = ({
         <div className="bg-[#1c1b1b] border border-[#3c4a46] px-4 py-3 rounded-xl font-mono text-xs text-[#45dfa4] flex items-center justify-between">
           <span className="flex items-center gap-2 text-[#e5e2e1] truncate max-w-[200px]">
             <span className="material-symbols-outlined text-[16px] text-[#57f1db]">link</span>
-            <span className="truncate">{linkedInUrl}</span>
+            <span className="truncate">{linkedInUrl || 'https://linkedin.com/posts/aryan-day12'}</span>
           </span>
           <span className="flex items-center gap-1 font-bold shrink-0">
             LinkedIn Proof <span className="text-[#45dfa4]">✓</span>

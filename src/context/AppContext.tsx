@@ -1,0 +1,139 @@
+import React, { useReducer } from 'react';
+import type { AppState, AppAction } from '../types';
+import { initialAppState, DRAFT_VARIATIONS } from '../data/initialState';
+import { AppContext } from './createAppContext';
+
+function appReducer(state: AppState, action: AppAction): AppState {
+  switch (action.type) {
+    case 'SET_STUDENT':
+      return {
+        ...state,
+        student: { ...state.student, ...action.payload },
+      };
+
+    case 'COMPLETE_DAY': {
+      const dayNum = action.payload.dayNumber;
+      const alreadyCompleted = state.student.completedDays.includes(dayNum);
+      const newCompleted = alreadyCompleted
+        ? state.student.completedDays
+        : [...state.student.completedDays, dayNum];
+
+      const newInProgress = state.student.inProgressDays.filter((d) => d !== dayNum);
+
+      const newAllChallenges = state.allChallenges.map((ch) =>
+        ch.dayNumber === dayNum ? { ...ch, status: 'completed' as const } : ch
+      );
+
+      return {
+        ...state,
+        student: {
+          ...state.student,
+          completedDays: newCompleted,
+          inProgressDays: newInProgress,
+          currentStreak: alreadyCompleted ? state.student.currentStreak : state.student.currentStreak + 1,
+          projects: alreadyCompleted ? state.student.projects : state.student.projects + 1,
+          missedYesterday: false,
+        },
+        challenge:
+          state.challenge.dayNumber === dayNum
+            ? { ...state.challenge, status: 'completed' }
+            : state.challenge,
+        allChallenges: newAllChallenges,
+      };
+    }
+
+    case 'SET_GITHUB_PROOF': {
+      const url = action.payload.url;
+      return {
+        ...state,
+        proof: {
+          ...state.proof,
+          githubUrl: url,
+          githubSubmitted: url.trim().length > 0,
+        },
+      };
+    }
+
+    case 'SET_LINKEDIN_PROOF': {
+      const url = action.payload.url;
+      return {
+        ...state,
+        proof: {
+          ...state.proof,
+          linkedinUrl: url,
+          linkedinSubmitted: url.trim().length > 0,
+        },
+      };
+    }
+
+    case 'SUBMIT_PROOF': {
+      const updatedState = appReducer(state, {
+        type: 'COMPLETE_DAY',
+        payload: { dayNumber: state.challenge.dayNumber },
+      });
+
+      return {
+        ...updatedState,
+        proof: {
+          ...updatedState.proof,
+          proofSubmitted: true,
+          githubSubmitted: true,
+          linkedinSubmitted: true,
+        },
+      };
+    }
+
+    case 'UPDATE_LINKEDIN_DRAFT':
+      return {
+        ...state,
+        proof: {
+          ...state.proof,
+          linkedinDraft: action.payload.draft,
+        },
+      };
+
+    case 'REGENERATE_LINKEDIN_DRAFT': {
+      const nextIndex = (state.proof.draftVariationIndex + 1) % DRAFT_VARIATIONS.length;
+      return {
+        ...state,
+        proof: {
+          ...state.proof,
+          draftVariationIndex: nextIndex,
+          linkedinDraft: DRAFT_VARIATIONS[nextIndex],
+        },
+      };
+    }
+
+    case 'MISS_DAY':
+      return {
+        ...state,
+        student: {
+          ...state.student,
+          missedYesterday: true,
+        },
+      };
+
+    case 'START_COMEBACK':
+      return {
+        ...state,
+        challenge: {
+          ...state.challenge,
+          type: 'comeback',
+          status: 'in-progress',
+        },
+      };
+
+    default:
+      return state;
+  }
+}
+
+export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [state, dispatch] = useReducer(appReducer, initialAppState);
+
+  return (
+    <AppContext.Provider value={{ state, dispatch }}>
+      {children}
+    </AppContext.Provider>
+  );
+};

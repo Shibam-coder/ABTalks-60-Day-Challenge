@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAppContext } from '../../context';
 
 interface ProgressRingCardProps {
   currentDay?: number;
@@ -6,11 +7,12 @@ interface ProgressRingCardProps {
   percentage?: number;
 }
 
-export const ProgressRingCard: React.FC<ProgressRingCardProps> = ({
-  currentDay = 12,
-  totalDays = 60,
-  percentage = 20,
-}) => {
+export const ProgressRingCard: React.FC<ProgressRingCardProps> = (props) => {
+  const { state } = useAppContext();
+  const currentDay = props.currentDay ?? state.student.currentDay;
+  const totalDays = props.totalDays ?? state.student.totalDays;
+  const percentage = props.percentage ?? Math.round((currentDay / totalDays) * 100);
+
   const circumference = 251.2;
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
