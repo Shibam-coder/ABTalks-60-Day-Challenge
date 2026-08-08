@@ -19,9 +19,9 @@ export const ProfilePage: React.FC = () => {
 
   return (
     <MainLayout showTopBar={true} showBottomNav={true}>
-      <div className="pt-[24px] px-margin-mobile flex flex-col gap-lg max-w-[390px] mx-auto w-full pb-12">
+      <div className="pt-[24px] px-margin-mobile flex flex-col gap-lg max-w-[390px] mx-auto w-full pb-12 animate-page-enter">
         {/* 1. Profile Header */}
-        <section className="bg-surface-container-high rounded-[24px] border border-outline-variant p-lg flex flex-col items-center text-center gap-sm shadow-md">
+        <section className="bg-surface-container-high rounded-[24px] border border-outline-variant p-lg flex flex-col items-center text-center gap-sm shadow-md hover-card-glow">
           <span className="font-label-sm text-label-sm text-primary font-mono opacity-80 self-start">
             // BUILDER PROFILE
           </span>
@@ -43,7 +43,7 @@ export const ProfilePage: React.FC = () => {
 
         {/* 2. Builder Stats Grid */}
         <section className="grid grid-cols-2 gap-sm">
-          <div className="bg-surface-container rounded-xl p-md border border-outline-variant flex flex-col items-center justify-center gap-xs">
+          <div className="bg-surface-container rounded-xl p-md border border-outline-variant flex flex-col items-center justify-center gap-xs hover-card-glow">
             <span className="font-headline-md text-headline-md text-primary font-bold">
               {student.completedDays.length}
             </span>
@@ -52,8 +52,8 @@ export const ProfilePage: React.FC = () => {
             </span>
           </div>
 
-          <div className="bg-surface-container rounded-xl p-md border border-outline-variant flex flex-col items-center justify-center gap-xs">
-            <span className="font-headline-md text-headline-md text-tertiary-container flex items-center gap-xs font-bold">
+          <div className="bg-surface-container rounded-xl p-md border border-outline-variant flex flex-col items-center justify-center gap-xs hover-card-glow">
+            <span className="font-headline-md text-headline-md text-tertiary-container flex items-center gap-xs font-bold animate-streak-glow">
               🔥 {student.currentStreak}
             </span>
             <span className="font-label-sm text-label-sm text-on-surface-variant text-center">
@@ -61,7 +61,7 @@ export const ProfilePage: React.FC = () => {
             </span>
           </div>
 
-          <div className="bg-surface-container rounded-xl p-md border border-outline-variant flex flex-col items-center justify-center gap-xs">
+          <div className="bg-surface-container rounded-xl p-md border border-outline-variant flex flex-col items-center justify-center gap-xs hover-card-glow">
             <span className="font-headline-md text-headline-md text-primary font-bold">
               {student.projects}
             </span>
@@ -70,7 +70,7 @@ export const ProfilePage: React.FC = () => {
             </span>
           </div>
 
-          <div className="bg-surface-container rounded-xl p-md border border-outline-variant flex flex-col items-center justify-center gap-xs">
+          <div className="bg-surface-container rounded-xl p-md border border-outline-variant flex flex-col items-center justify-center gap-xs hover-card-glow">
             <span className="font-headline-md text-headline-md text-primary font-bold">
               {student.githubCommits}
             </span>
@@ -79,7 +79,7 @@ export const ProfilePage: React.FC = () => {
             </span>
           </div>
 
-          <div className="col-span-2 bg-surface-container rounded-xl p-md border border-outline-variant flex flex-col items-center justify-center gap-xs">
+          <div className="col-span-2 bg-surface-container rounded-xl p-md border border-outline-variant flex flex-col items-center justify-center gap-xs hover-card-glow">
             <span className="font-headline-md text-headline-md text-primary font-bold">
               {student.linkedinPosts}
             </span>
@@ -90,7 +90,7 @@ export const ProfilePage: React.FC = () => {
         </section>
 
         {/* 3. Builder Progress Bar */}
-        <section className="bg-surface-container-high rounded-[24px] border border-outline-variant p-lg flex flex-col gap-sm">
+        <section className="bg-surface-container-high rounded-[24px] border border-outline-variant p-lg flex flex-col gap-sm hover-card-glow">
           <div className="flex items-center justify-between">
             <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-mono">
               60-DAY COMMITMENT
@@ -102,7 +102,7 @@ export const ProfilePage: React.FC = () => {
 
           <div className="w-full bg-surface-container rounded-full h-3 overflow-hidden border border-outline-variant">
             <div
-              className="bg-primary h-full rounded-full transition-all duration-500 shadow-[0_0_8px_rgba(45,212,191,0.6)]"
+              className="bg-primary h-full rounded-full transition-all duration-700 ease-out shadow-[0_0_8px_rgba(45,212,191,0.6)]"
               style={{ width: `${Math.max(progressPercentage, 5)}%` }}
             />
           </div>
@@ -113,7 +113,7 @@ export const ProfilePage: React.FC = () => {
         </section>
 
         {/* 4. Proof of Work Section */}
-        <section className="bg-surface-container-high rounded-[24px] border border-outline-variant p-lg flex flex-col gap-md">
+        <section className="bg-surface-container-high rounded-[24px] border border-outline-variant p-lg flex flex-col gap-md hover-card-glow">
           <h3 className="font-label-sm text-label-sm text-primary font-mono opacity-80">
             // PROOF OF WORK
           </h3>
@@ -168,7 +168,7 @@ export const ProfilePage: React.FC = () => {
         </section>
 
         {/* 5. Builder Journey Summary */}
-        <section className="bg-surface-container-high rounded-[24px] border border-outline-variant p-lg flex flex-col gap-sm">
+        <section className="bg-surface-container-high rounded-[24px] border border-outline-variant p-lg flex flex-col gap-sm hover-card-glow">
           <h3 className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-mono">
             JOURNEY SUMMARY
           </h3>
@@ -194,7 +194,7 @@ export const ProfilePage: React.FC = () => {
         </section>
 
         {/* 6. Current Challenge Card */}
-        <section className="bg-surface-container-high rounded-[24px] border border-outline-variant p-lg flex flex-col gap-xs">
+        <section className="bg-surface-container-high rounded-[24px] border border-outline-variant p-lg flex flex-col gap-xs hover-card-glow">
           <span className="font-label-sm text-label-sm text-primary font-mono opacity-80">
             DAY {student.currentDay} / 60
           </span>
@@ -206,9 +206,10 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={handleContinue}
-            className="w-full mt-md bg-transparent border border-primary text-primary rounded-lg py-md px-lg font-label-md text-label-md font-bold flex items-center justify-center gap-sm transition-all hover:bg-primary/10 active:scale-95 cursor-pointer touch-target"
+            className="group w-full mt-md bg-transparent border border-primary text-primary rounded-lg py-md px-lg font-label-md text-label-md font-bold flex items-center justify-center gap-sm transition-all hover:bg-primary/10 active:scale-95 cursor-pointer touch-target"
           >
-            {isFirstDay ? 'Start Your First Build →' : 'Continue building →'}
+            <span>{isFirstDay ? 'Start Your First Build' : 'Continue building'}</span>
+            <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
           </button>
         </section>
       </div>

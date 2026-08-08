@@ -12,6 +12,7 @@ export const ChallengeDayPage: React.FC = () => {
 
   const [githubError, setGithubError] = useState('');
   const [linkedInError, setLinkedInError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isSubmitted = proof.proofSubmitted;
 
@@ -48,8 +49,12 @@ export const ChallengeDayPage: React.FC = () => {
     setLinkedInError(liErr);
 
     if (!ghErr && !liErr) {
-      dispatch({ type: 'SUBMIT_PROOF' });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setIsSubmitting(true);
+      setTimeout(() => {
+        dispatch({ type: 'SUBMIT_PROOF' });
+        setIsSubmitting(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 350);
     }
   };
 
@@ -85,7 +90,7 @@ export const ChallengeDayPage: React.FC = () => {
       </header>
 
       {/* Main Content Area */}
-      <main className="px-margin-mobile py-lg flex flex-col gap-lg max-w-[390px] mx-auto w-full pb-32">
+      <main className="px-margin-mobile py-lg flex flex-col gap-lg max-w-[390px] mx-auto w-full pb-32 animate-page-enter">
         {isSubmitted ? (
           <SubmissionSuccess
             githubUrl={proof.githubUrl}
@@ -94,7 +99,7 @@ export const ChallengeDayPage: React.FC = () => {
         ) : (
           <>
             {/* Task Card Section */}
-            <section className="bg-surface-container-high border border-outline-variant rounded-card p-margin-mobile relative overflow-hidden">
+            <section className="bg-surface-container-high border border-outline-variant rounded-card p-margin-mobile relative overflow-hidden hover-card-glow">
               <div className="absolute -top-6 -right-6 w-24 h-24 bg-primary/5 rounded-full blur-xl pointer-events-none" />
               
               <div className="flex items-center gap-2 mb-sm">
@@ -180,15 +185,25 @@ export const ChallengeDayPage: React.FC = () => {
           <button
             type="button"
             onClick={handleSubmitProof}
-            className="w-full bg-primary-container text-on-primary-container h-14 rounded-xl flex items-center justify-center gap-2 glow-active hover:bg-primary transition-all transform active:scale-95 cursor-pointer touch-target"
+            disabled={isSubmitting}
+            className="w-full bg-primary-container text-on-primary-container h-14 rounded-xl flex items-center justify-center gap-2 glow-active hover:bg-primary transition-all transform active:scale-95 cursor-pointer touch-target disabled:opacity-75"
           >
-            <span className="text-label-md font-label-md font-bold uppercase tracking-wide">Submit Today's Proof →</span>
-            <span
-              className="material-symbols-outlined"
-              style={{ fontVariationSettings: '"FILL" 1' }}
-            >
-              send
-            </span>
+            {isSubmitting ? (
+              <span className="flex items-center gap-2 text-label-md font-label-md font-bold uppercase tracking-wide">
+                <span className="material-symbols-outlined animate-spin">sync</span>
+                Submitting Proof...
+              </span>
+            ) : (
+              <>
+                <span className="text-label-md font-label-md font-bold uppercase tracking-wide">Submit Today's Proof →</span>
+                <span
+                  className="material-symbols-outlined"
+                  style={{ fontVariationSettings: '"FILL" 1' }}
+                >
+                  send
+                </span>
+              </>
+            )}
           </button>
         </div>
       )}

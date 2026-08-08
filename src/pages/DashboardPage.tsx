@@ -18,7 +18,7 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <MainLayout showTopBar={true} showBottomNav={true}>
-      <div className="pt-[24px] px-margin-mobile flex flex-col gap-lg max-w-[390px] mx-auto w-full">
+      <div className="pt-[24px] px-margin-mobile flex flex-col gap-lg max-w-[390px] mx-auto w-full animate-page-enter">
         {/* Section 1: Greeting */}
         <section className="flex flex-col gap-xs mt-sm">
           <h2 className="font-headline-xl text-headline-xl text-on-background">
