@@ -64,7 +64,8 @@ export type AppAction =
   | { type: 'UPDATE_LINKEDIN_DRAFT'; payload: { draft: string } }
   | { type: 'REGENERATE_LINKEDIN_DRAFT' }
   | { type: 'MISS_DAY'; payload: { dayNumber: number } }
-  | { type: 'START_COMEBACK' };
+  | { type: 'START_COMEBACK' }
+  | { type: 'RESET_APP' };
 
 // Legacy compatibility types for existing imports
 export type Student = StudentState;

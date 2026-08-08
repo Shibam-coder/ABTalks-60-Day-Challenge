@@ -1,7 +1,8 @@
-import React, { useReducer } from 'react';
+import React, { useReducer, useEffect } from 'react';
 import type { AppState, AppAction } from '../types';
 import { initialAppState, DRAFT_VARIATIONS } from '../data/initialState';
 import { AppContext } from './createAppContext';
+import { STORAGE_KEY, loadPersistedState } from './persistence';
 
 function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
@@ -144,13 +145,30 @@ function appReducer(state: AppState, action: AppAction): AppState {
         },
       };
 
+    case 'RESET_APP': {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      return initialAppState;
+    }
+
     default:
       return state;
   }
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, dispatch] = useReducer(appReducer, initialAppState);
+  const [state, dispatch] = useReducer(appReducer, undefined, loadPersistedState);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      console.warn('Failed to save state to localStorage:', err);
+    }
+  }, [state]);
 
   return (
     <AppContext.Provider value={{ state, dispatch }}>
