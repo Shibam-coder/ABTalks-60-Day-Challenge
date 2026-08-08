@@ -1,14 +1,11 @@
-import React, { useReducer, useEffect } from 'react';
+import React, { useReducer } from 'react';
 import type { AppState, AppAction } from '../types';
-import { initialAppState, DRAFT_VARIATIONS } from '../data/initialState';
+import { getInitialMockState } from '../data/mockStates';
+import { DRAFT_VARIATIONS } from '../data/initialState';
 import { AppContext } from './createAppContext';
-import { fetchDashboardState, submitProofApi, resetDatabaseApi } from '../services/api';
 
-function appReducer(state: AppState, action: AppAction | { type: 'HYDRATE_BACKEND_STATE'; payload: AppState }): AppState {
+function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
-    case 'HYDRATE_BACKEND_STATE':
-      return action.payload;
-
     case 'SET_STUDENT':
       return {
         ...state,
@@ -149,7 +146,7 @@ function appReducer(state: AppState, action: AppAction | { type: 'HYDRATE_BACKEN
       };
 
     case 'RESET_APP':
-      return initialAppState;
+      return getInitialMockState();
 
     default:
       return state;
@@ -157,49 +154,10 @@ function appReducer(state: AppState, action: AppAction | { type: 'HYDRATE_BACKEN
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, dispatch] = useReducer(appReducer, initialAppState);
-
-  // Hydrate initial state directly from Express Backend API
-  useEffect(() => {
-    fetchDashboardState()
-      .then((backendState) => {
-        dispatch({ type: 'HYDRATE_BACKEND_STATE', payload: backendState });
-      })
-      .catch((err) => {
-        console.warn('Could not fetch initial backend state (server may still be starting):', err);
-      });
-  }, []);
-
-  // Async wrapper dispatch to send proof submissions directly to Express backend
-  const asyncDispatch: React.Dispatch<AppAction> = (action) => {
-    if (action.type === 'SUBMIT_PROOF') {
-      dispatch(action); // Immediate optimistic UI update
-      submitProofApi(state.challenge.dayNumber, {
-        githubUrl: state.proof.githubUrl,
-        linkedinUrl: state.proof.linkedinUrl,
-        autoBragDraft: state.proof.linkedinDraft,
-      })
-        .then((updatedState) => {
-          dispatch({ type: 'HYDRATE_BACKEND_STATE', payload: updatedState });
-        })
-        .catch((err) => {
-          console.error('Backend proof submission error:', err);
-        });
-    } else if (action.type === 'RESET_APP') {
-      resetDatabaseApi()
-        .then(({ appState }) => {
-          dispatch({ type: 'HYDRATE_BACKEND_STATE', payload: appState });
-        })
-        .catch(() => {
-          dispatch(action);
-        });
-    } else {
-      dispatch(action);
-    }
-  };
+  const [state, dispatch] = useReducer(appReducer, undefined, getInitialMockState);
 
   return (
-    <AppContext.Provider value={{ state, dispatch: asyncDispatch }}>
+    <AppContext.Provider value={{ state, dispatch }}>
       {children}
     </AppContext.Provider>
   );
