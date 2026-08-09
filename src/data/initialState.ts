@@ -1,4 +1,5 @@
 import type { AppState } from '../types';
+import { FIRST_DAY_STATE } from './mockStates';
 
 export const DRAFT_VARIATIONS = [
   `Day 12/60 of the ABTalks Challenge 🚀\n\nToday I built a REST API for a student task tracker with CRUD operations, structured JSON responses, and error handling.\n\nAnother day of turning what I learn into something I can actually show.\n\n#BuildInPublic #CodingChallenge #WebDevelopment`,
@@ -6,100 +7,4 @@ export const DRAFT_VARIATIONS = [
   `Momentum check: Day 12 Complete! 🔥\n\nBuilt a RESTful API service from scratch today with full CRUD routes and mock database integration.\n\nCheck out my GitHub repository! #60DayChallenge #SoftwareEngineering #CodingChallenge`,
 ];
 
-export const initialAppState: AppState = {
-  student: {
-    name: 'Aryan',
-    currentDay: 12,
-    totalDays: 60,
-    currentStreak: 11,
-    maxStreak: 11,
-    projects: 11,
-    githubCommits: 19,
-    linkedinPosts: 10,
-    missedYesterday: true,
-    completedDays: [1, 7],
-    inProgressDays: [12],
-    lockedDays: [13, 14, 18],
-  },
-  challenge: {
-    dayNumber: 12,
-    title: 'Build a REST API',
-    description: 'Create a REST API with CRUD operations for a student task tracker.',
-    status: 'in-progress',
-    type: 'comeback',
-    estimatedTime: '45 min',
-    difficulty: 'Intermediate',
-    checklist: [
-      { id: '1', text: 'Initialize Project & Framework: Set up Node.js/Express, Python/FastAPI, or the preferred stack.' },
-      { id: '2', text: 'Implement CRUD Routes: Create POST, GET, PUT/PATCH, and DELETE routes.' },
-      { id: '3', text: 'Mock Database / In-Memory Storage: Use a simple array or mock database.' },
-      { id: '4', text: 'Handle API Errors: Include clear 404 and 400 error responses.' },
-      { id: '5', text: 'Document Endpoints: Add README or Swagger documentation.' },
-      { id: '6', text: 'Push to GitHub: Commit changes and push the repository.' },
-    ],
-  },
-  milestone: {
-    name: '14 Day Builder',
-    progress: 11,
-    target: 14,
-    nextReward: 'Next reward unlocks in 3 days',
-  },
-  proof: {
-    githubSubmitted: false,
-    linkedinSubmitted: false,
-    proofSubmitted: false,
-    githubUrl: '',
-    linkedinUrl: '',
-    linkedinDraft: DRAFT_VARIATIONS[0],
-    draftVariationIndex: 0,
-  },
-  allChallenges: [
-    {
-      dayNumber: 1,
-      title: 'Git Foundations',
-      description: 'Master essential Git commands and repository setup.',
-      status: 'completed',
-      type: 'regular',
-      estimatedTime: '30 min',
-      difficulty: 'Beginner',
-      checklist: [],
-    },
-    {
-      dayNumber: 7,
-      title: 'Python CLI',
-      description: 'Build a command-line interface tool in Python.',
-      status: 'completed',
-      type: 'regular',
-      estimatedTime: '45 min',
-      difficulty: 'Beginner',
-      checklist: [],
-    },
-    {
-      dayNumber: 12,
-      title: 'Build a REST API',
-      description: 'Create a REST API with CRUD operations for a student task tracker.',
-      status: 'in-progress',
-      type: 'comeback',
-      estimatedTime: '45 min',
-      difficulty: 'Intermediate',
-      checklist: [
-        { id: '1', text: 'Initialize Project & Framework: Set up Node.js/Express, Python/FastAPI, or the preferred stack.' },
-        { id: '2', text: 'Implement CRUD Routes: Create POST, GET, PUT/PATCH, and DELETE routes.' },
-        { id: '3', text: 'Mock Database / In-Memory Storage: Use a simple array or mock database.' },
-        { id: '4', text: 'Handle API Errors: Include clear 404 and 400 error responses.' },
-        { id: '5', text: 'Document Endpoints: Add README or Swagger documentation.' },
-        { id: '6', text: 'Push to GitHub: Commit changes and push the repository.' },
-      ],
-    },
-    {
-      dayNumber: 18,
-      title: 'Databases',
-      description: 'Design schemas and integrate database persistence.',
-      status: 'upcoming',
-      type: 'regular',
-      estimatedTime: '60 min',
-      difficulty: 'Intermediate',
-      checklist: [],
-    },
-  ],
-};
+export const initialAppState: AppState = FIRST_DAY_STATE;

@@ -28,7 +28,7 @@ export const SubmissionSuccess: React.FC<SubmissionSuccessProps> = (props) => {
 
       <div className="flex flex-col gap-1">
         <h2 className="text-[24px] leading-[32px] font-bold text-[#57f1db]">
-          DAY 12 COMPLETE
+          DAY {state.challenge.dayNumber} COMPLETE
         </h2>
         <p className="text-sm text-[#bacac5]">
           Your proof of work has been submitted.
@@ -40,7 +40,7 @@ export const SubmissionSuccess: React.FC<SubmissionSuccessProps> = (props) => {
         <div className="bg-[#1c1b1b] border border-[#3c4a46] px-4 py-3 rounded-xl font-mono text-xs text-[#45dfa4] flex items-center justify-between">
           <span className="flex items-center gap-2 text-[#e5e2e1] truncate max-w-[200px]">
             <span className="material-symbols-outlined text-[16px] text-[#57f1db]">code</span>
-            <span className="truncate">{githubUrl || 'https://github.com/aryan/abtalks-day12'}</span>
+            <span className="truncate">{githubUrl || `https://github.com/builder/abtalks-day${state.challenge.dayNumber}`}</span>
           </span>
           <span className="flex items-center gap-1 font-bold shrink-0">
             GitHub Proof <span className="text-[#45dfa4]">✓</span>
@@ -50,7 +50,7 @@ export const SubmissionSuccess: React.FC<SubmissionSuccessProps> = (props) => {
         <div className="bg-[#1c1b1b] border border-[#3c4a46] px-4 py-3 rounded-xl font-mono text-xs text-[#45dfa4] flex items-center justify-between">
           <span className="flex items-center gap-2 text-[#e5e2e1] truncate max-w-[200px]">
             <span className="material-symbols-outlined text-[16px] text-[#57f1db]">link</span>
-            <span className="truncate">{linkedInUrl || 'https://linkedin.com/posts/aryan-day12'}</span>
+            <span className="truncate">{linkedInUrl || `https://linkedin.com/posts/builder-day${state.challenge.dayNumber}`}</span>
           </span>
           <span className="flex items-center gap-1 font-bold shrink-0">
             LinkedIn Proof <span className="text-[#45dfa4]">✓</span>

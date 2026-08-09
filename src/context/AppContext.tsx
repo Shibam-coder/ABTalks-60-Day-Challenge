@@ -19,11 +19,26 @@ function appReducer(state: AppState, action: AppAction): AppState {
         ? state.student.completedDays
         : [...state.student.completedDays, dayNum];
 
-      const newInProgress = state.student.inProgressDays.filter((d) => d !== dayNum);
+      const sortedChallenges = [...state.allChallenges].sort((a, b) => a.dayNumber - b.dayNumber);
+      const nextChallenge = sortedChallenges.find((ch) => ch.dayNumber > dayNum);
 
-      const newAllChallenges = state.allChallenges.map((ch) =>
-        ch.dayNumber === dayNum ? { ...ch, status: 'completed' as const } : ch
-      );
+      let newInProgress = state.student.inProgressDays.filter((d) => d !== dayNum);
+      if (nextChallenge && !newCompleted.includes(nextChallenge.dayNumber) && !newInProgress.includes(nextChallenge.dayNumber)) {
+        newInProgress = [...newInProgress, nextChallenge.dayNumber];
+      }
+
+      const nextCurrentDay = nextChallenge ? nextChallenge.dayNumber : state.student.currentDay;
+      const newLockedDays = state.student.lockedDays.filter((d) => d !== nextCurrentDay);
+
+      const newAllChallenges = state.allChallenges.map((ch) => {
+        if (ch.dayNumber === dayNum) {
+          return { ...ch, status: 'completed' as const };
+        }
+        if (nextChallenge && ch.dayNumber === nextChallenge.dayNumber && ch.status === 'upcoming') {
+          return { ...ch, status: 'in-progress' as const };
+        }
+        return ch;
+      });
 
       const newStreak = alreadyCompleted ? state.student.currentStreak : state.student.currentStreak + 1;
       const newProjects = alreadyCompleted ? state.student.projects : state.student.projects + 1;
@@ -42,8 +57,10 @@ function appReducer(state: AppState, action: AppAction): AppState {
         ...state,
         student: {
           ...state.student,
+          currentDay: nextCurrentDay,
           completedDays: newCompleted,
           inProgressDays: newInProgress,
+          lockedDays: newLockedDays,
           currentStreak: newStreak,
           maxStreak: newMaxStreak,
           projects: newProjects,

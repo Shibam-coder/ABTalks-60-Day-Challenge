@@ -10,7 +10,7 @@ export type MockMode = 'NORMAL' | 'FIRST_DAY' | 'MISSED_DAY' | 'EMPTY_PROFILE';
  * - "MISSED_DAY": Missed yesterday comeback state
  * - "EMPTY_PROFILE": New student with 0 projects/commits/posts
  */
-export const MOCK_MODE: MockMode = 'NORMAL';
+export const MOCK_MODE: MockMode = 'FIRST_DAY';
 
 export const NORMAL_STATE: AppState = {
   student: {
@@ -174,6 +174,20 @@ export const FIRST_DAY_STATE: AppState = {
       ],
     },
     {
+      dayNumber: 2,
+      title: 'HTML & CSS Layouts',
+      description: 'Build responsive layouts with modern CSS flexbox and grid.',
+      status: 'upcoming',
+      type: 'regular',
+      estimatedTime: '45 min',
+      difficulty: 'Beginner',
+      checklist: [
+        { id: '1', text: 'Create clean HTML5 semantic structure.' },
+        { id: '2', text: 'Style with modern CSS flexbox and grid.' },
+        { id: '3', text: 'Verify responsive layout on mobile viewport.' },
+      ],
+    },
+    {
       dayNumber: 7,
       title: 'Python CLI',
       description: 'Build a command-line interface tool in Python with argparse.',
@@ -215,14 +229,14 @@ export function getInitialMockState(): AppState {
   const modeParam = (params?.get('mode') || MOCK_MODE).toUpperCase();
 
   switch (modeParam) {
-    case 'FIRST_DAY':
-      return FIRST_DAY_STATE;
+    case 'NORMAL':
+      return NORMAL_STATE;
     case 'MISSED_DAY':
       return MISSED_DAY_STATE;
     case 'EMPTY_PROFILE':
       return EMPTY_PROFILE_STATE;
-    case 'NORMAL':
+    case 'FIRST_DAY':
     default:
-      return NORMAL_STATE;
+      return FIRST_DAY_STATE;
   }
 }
